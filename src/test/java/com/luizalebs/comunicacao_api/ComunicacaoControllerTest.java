@@ -20,6 +20,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
 import static org.mockito.Mockito.*;
@@ -54,11 +58,15 @@ public class ComunicacaoControllerTest {
     @BeforeEach
     public void setup() throws Exception {
 
+        Instant agoraSemMillis = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Clock fixedClock = Clock.fixed(agoraSemMillis, ZoneId.systemDefault());
+
+        dataAtual = Date.from(fixedClock.instant());
 
         mockMvc = MockMvcBuilders.standaloneSetup(comunicacaoController).alwaysDo(print()).build();
         url = "/comunicacao";
         email = "mvra@email.com";
-        dataAtual = new Date();
+
 
 
         comunicacaoOutDTO = ComunicacaoOutDTOFixture.build(
@@ -78,7 +86,7 @@ public class ComunicacaoControllerTest {
                 "987456123",
                 "Hoje vai ter pizza!",
                 ModoEnvioEnum.EMAIL,
-                StatusEnvioEnum.PENDENTE
+                null
         );
 
         comunicacaoOutDTOCancelado = ComunicacaoOutDTOFixture.build(
